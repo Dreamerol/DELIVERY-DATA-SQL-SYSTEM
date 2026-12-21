@@ -22,25 +22,12 @@
 
 
 
-
-
 [![SQL Data](https://raw.githubusercontent.com/Dreamerol/Dreamerol/main/SQL.jpg)](https://dreamerol.github.io/MIHAELA-KOSEVA-AI/)
 
 
 
 
-
 <br>
-
-<br>
-
-<br>
-
-
-
-
-
-
 
 
 
@@ -61,29 +48,6 @@ alt="Mihaela Koseva (Михаела Косева) • Sofia University (Софи
 </a>
 
 </div>
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-<br>
-
-
-
-
-
-
-
-
 
 
 
@@ -165,15 +129,6 @@ alt="Mihaela Koseva (Михаела Косева) • Sofia University (Софи
 </table>
 
 </div>
-
-
-
-
-
-
-
-
-
 
 
 
