@@ -13,7 +13,7 @@
 
 <h1 align="center">🚚 𝗗𝗘𝗟𝗜𝗩𝗘𝗥𝗬 𝗗𝗔𝗧𝗔 𝗠𝗢𝗗𝗘𝗟 – 𝗦𝗤𝗟 𝗟𝗢𝗚𝗜𝗦𝗧𝗜𝗖𝗦 𝗦𝗬𝗦𝗧𝗘𝗠</h1>
 
-## <p align="center">Database Design • Optimization • Real-world Logistics Simulation</p>
+## <p align="center">Database Design • Relationships • Real-world Logistics Simulation</p>
 
 
 
@@ -165,13 +165,15 @@ alt="Mihaela Koseva (Михаела Косева) • Sofia University (Софи
 
 
 
+[![Check that the queries work](https://github.com/Dreamerol/DELIVERY-DATA-SQL-SYSTEM/actions/workflows/check.yml/badge.svg?branch=main)](https://github.com/Dreamerol/DELIVERY-DATA-SQL-SYSTEM/actions/workflows/check.yml)
+
 ## ✨ Overview
 
-A structured **SQL project** that models a basic **delivery system database**, including **users, items, addresses**, and their relationships. This repository contains the **database schema**, **sample inserts**, and **example queries** to explore delivery data efficiently.The project demonstrates how to design and work with **relational databases using SQL**.  
+A structured **SQL project** that models a basic **delivery system database**, including **clients, orders, menus, couriers, addresses**, and their relationships. This repository contains the **database schema**, **sample inserts**, and **example queries** to explore delivery data. The project demonstrates how to design and work with **relational databases using SQL**.  
 
 It includes:
 
-✔️ Well-structured tables for **users, items, deliveries**, and related entities  
+✔️ Well-structured tables for **clients, orders, couriers**, and related entities  
 ✔️ **Primary and foreign key relationships** to enforce data integrity  
 ✔️ **Sample data** for testing  
 ✔️ **SQL queries** for retrieving delivery tracking information 
@@ -188,26 +190,34 @@ It includes:
 
 ## 🧱 Database Schema
 
-The database is designed with multiple related tables. Each table serves a specific purpose:
+The database has eight related tables:
 
-### 👤 Users Table  
-Stores registered users including their profile information.
-
-### 📦 Items Table  
-Contains all item details which can be delivered.
-
-### 🚛 Deliveries Table  
-Tracks orders or packages being delivered.
+| Table | What it stores |
+|-------|----------------|
+| `clients` | People who order, with their account and courier |
+| `orders` | Date, address, menu and profit of each order |
+| `delivers` | Couriers, their order and their way of delivering |
+| `menus` | Meals and drinks |
+| `addresses` | City and neighbourhood |
+| `bank_accounts` | Type of the account and the money in it |
+| `restaurants` | Name, location and courier |
+| `ways_of_delivering` | With or without a car |
 
 ### 🎯 Relationships
 
-- Each **delivery** belongs to a **user**  
-- Deliveries are linked to items so you can fetch details like delivery contents, status, and schedule  
+```mermaid
+erDiagram
+    addresses ||--o{ orders : "delivered to"
+    menus ||--o{ orders : "contains"
+    orders ||--o| delivers : "carried by"
+    ways_of_delivering ||--o{ delivers : "used by"
+    orders ||--o| clients : "made by"
+    bank_accounts ||--o| clients : "pays for"
+    delivers ||--o| clients : "serves"
+    delivers ||--o{ restaurants : "works with"
+```
 
-Relational databases use **foreign keys** to connect data across tables, ensuring consistency and enabling efficient queries.
-
-
-
+The **foreign keys** do not allow, for example, an order for an address that does not exist.
 
 ---
 
@@ -216,13 +226,13 @@ Relational databases use **foreign keys** to connect data across tables, ensurin
 
 <div align="left">
 
-<p>🗄️ <strong>SQL / MySQL</strong> – relational database design, queries, joins</p>
+<p>🗄️ <strong>MySQL / MariaDB</strong> – relational database design, queries, joins</p>
 
-<p>🧩 <strong>Relational Databases</strong> – schema design, normalization (3NF)</p>
+<p>🧩 <strong>Relational Databases</strong> – schema design, related tables</p>
 
 <p>🔗 <strong>Data Integrity</strong> – primary & foreign keys, constraints</p>
 
-<p>📊 <strong>Query Optimization</strong> – joins, filtering, aggregations</p>
+<p>📊 <strong>Queries</strong> – joins, filtering, aggregations</p>
 
 
 </div>
@@ -246,9 +256,19 @@ Insert sample data into the tables for testing queries.
 ### 🔍 Select Queries  
 Examples of real SQL usage:
 
-- Fetch all deliveries for a specific user  
-- Count deliveries per date  
-- Join users with their delivery records  
+- Find who made an order, who delivers it and where  
+- Count the orders and sum the profit for each city  
+- Find menus that nobody has ordered  
+- Calculate how much money a client has after paying  
+
+For example, the number of orders and the profit for each city:
+
+| CITY | number_of_orders | profit |
+|------|------------------|--------|
+| Sofia | 3 | 208.69 |
+| Dimitrovgrad | 1 | 37.88 |
+| Pleven | 1 | 33.49 |
+
 
 These example SQL queries demonstrate how to retrieve meaningful insights from a relational database.
 
@@ -271,7 +291,7 @@ Retrieve data from multiple tables by linking fields (e.g., `INNER JOIN`, `LEFT 
 Using `WHERE`, `ORDER BY`, and conditions to shape output.
 
 ### ✨ Aggregation  
-Counting, grouping, and summarizing data (e.g., number of deliveries per user).
+Counting, grouping, and summarizing data (e.g., number of orders per city).
 
 These concepts reflect standard practices in database design and querying.
 
@@ -287,7 +307,8 @@ These concepts reflect standard practices in database design and querying.
 | `dostavki_project1.png` | ER diagram / project visual |
 | `dostavki1.txt` | Raw SQL for creating tables |
 | `insert_project.txt` | Sample insert data |
-| `select.txt` | Example SELECT queries |
+| `select.txt` | Example SELECT and UPDATE queries |
+| `tests/check_queries.py` | Runs all files on MySQL and compares the results |
 
 
 
@@ -296,10 +317,17 @@ These concepts reflect standard practices in database design and querying.
 
 ## 🔌 Getting Started
 
-1. Import the SQL schema into your database (MySQL, PostgreSQL, SQL Server, etc.)
-2. Run the insert scripts to populate sample data
-3. Use the provided queries to explore the dataset
-4. Modify or add your own queries for deeper analysis
+The files are for **MySQL** or **MariaDB**. Run them in this order:
+
+```bash
+mysql -u root -p < dostavki1.txt
+mysql -u root -p < insert_project.txt
+mysql -u root -p --table < select.txt
+```
+
+In PowerShell use `Get-Content dostavki1.txt | mysql -u root -p`, or import the files in phpMyAdmin.
+
+To start again from the beginning, delete the database first with `DROP DATABASE dostavki;`.
 
 ---
 
@@ -314,7 +342,7 @@ By exploring this project, you’ll gain experience with:
 - Creating and linking relational tables  
 - Writing SQL queries for real use cases  
 - Analyzing delivery data using joins and conditions  
-- Understanding database relationships and normalization
+- Understanding database relationships
 
 
 
