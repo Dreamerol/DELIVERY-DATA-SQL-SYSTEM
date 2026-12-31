@@ -1,0 +1,21 @@
+name: Check that the queries work
+
+on:
+  push:
+  workflow_dispatch:
+
+permissions:
+  contents: read
+
+jobs:
+  run:
+    runs-on: ubuntu-latest
+    timeout-minutes: 10
+    env:
+      MYSQL_PWD: root # the default password of the empty test database on the GitHub machine
+    steps:
+      - uses: actions/checkout@v7
+      - name: Start MySQL
+        run: sudo systemctl start mysql.service
+      - name: Run the SQL files and compare the results
+        run: python3 tests/check_queries.py

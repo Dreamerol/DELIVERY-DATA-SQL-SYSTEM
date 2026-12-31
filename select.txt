@@ -1,59 +1,78 @@
-UPDATE zaqvki:
+USE dostavki;
 
+-- UPDATE queries
+
+-- the first courier does not deliver with a car anymore
 UPDATE delivers
-SET way_of_delivering = 2
+SET WAY_OF_DELIVERING = 2
 WHERE DELIVER_NUMBER = 1;
 
 UPDATE menus
-SET meals_definition = "Pecheni tikvichki s chesnov sos"
+SET MEALS_DEFINITION = 'Pecheni tikvichki s chesnov sos', TYPE_MENU = 'V'
 WHERE MENU_NUMBER = 21;
 
-SELECT zaqvki:
+-- SELECT queries
 
+-- 1. accounts with more than 80
 SELECT * FROM bank_accounts
-WHERE SUM_OF_MONEY > 80.00;
+WHERE SUM_OF_MONEY > 80.00
+ORDER BY BANK_ACCOUNT_NUMBER;
 
-SELECT MAX(profit)
+-- 2. the biggest profit from one order in 2024 or later
+SELECT MAX(PROFIT) AS biggest_profit
 FROM orders
-WHERE date_of_order > 31-12-2023;
+WHERE DATE_OF_ORDER > '2023-12-31';
 
-SELECT SUM(profit) as total
+-- 3. the profit from all orders
+SELECT SUM(PROFIT) AS total
 FROM orders;
 
-
-SELECT clients.name, (bank_accounts.SUM_OF_MONEY - orders.PROFIT)
+-- 4. how much money the clients have after they pay, only if more than 100 is left
+SELECT clients.NAME, bank_accounts.SUM_OF_MONEY - orders.PROFIT AS money_left
 FROM clients
-INNER JOIN bank_accounts ON bank_accounts.BANK_ACCOUNT_NUMBER = clients.BANK_ACCOUNT_NUMBER 
+INNER JOIN bank_accounts ON bank_accounts.BANK_ACCOUNT_NUMBER = clients.BANK_ACCOUNT_NUMBER
 INNER JOIN orders ON orders.ORDER_NUMBER = clients.ORDER_NUMBER
-WHERE (bank_accounts.SUM_OF_MONEY - orders.PROFIT) > 100;
+WHERE bank_accounts.SUM_OF_MONEY - orders.PROFIT > 100
+ORDER BY clients.NAME;
 
-SELECT * FROM clients
+-- 5. all clients in alphabetical order
+SELECT NAME, ORDER_NUMBER
+FROM clients
 ORDER BY NAME;
 
-SELECT * FROM clients
-WHERE ORDER_NUMBER = 101;
-
-SELECT 
-
-select name, TEL_NUMBER
-from clients
-where Name >= 'I%' and Name < 'M%'
-
-#
-ALTER TABLE orders
-ADD BANK_ACCOUNT_NUMBER INT;
-
-INSERT INTO orders(BANK_ACCOUNT_NUMBER)
-VALUES
-(111),
-(222),
-(333),
-(444),
-(555);
-
-UPDATE bank_accounts
+-- 6. who has made order 101, who delivers it and where
+SELECT clients.NAME AS client, delivers.NAME AS courier, addresses.CITY, addresses.NEIGHBOURHOOD
 FROM clients
-INNER JOIN bank_accounts ON bank_accounts.BANK_ACCOUNT_NUMBER = clients.BANK_ACCOUNT_NUMBER 
 INNER JOIN orders ON orders.ORDER_NUMBER = clients.ORDER_NUMBER
-SET final = bank_accounts.SUM_OF_MONEY - orders.PROFIT
-WHERE bank_accounts.BANK_ACCOUNT_NUMBER = 111;
+INNER JOIN addresses ON addresses.ADDRESS_NUMBER = orders.ADDRESS_NUMBER
+INNER JOIN delivers ON delivers.DELIVER_NUMBER = clients.DELIVER_NUMBER
+WHERE orders.ORDER_NUMBER = 101;
+
+-- 7. clients whose names start with a letter from I to L
+SELECT NAME, TEL_NUMBER
+FROM clients
+WHERE NAME >= 'I' AND NAME < 'M'
+ORDER BY NAME;
+
+-- 8. number of orders and profit for each city
+SELECT addresses.CITY, COUNT(*) AS number_of_orders, SUM(orders.PROFIT) AS profit
+FROM orders
+INNER JOIN addresses ON addresses.ADDRESS_NUMBER = orders.ADDRESS_NUMBER
+GROUP BY addresses.CITY
+ORDER BY number_of_orders DESC, addresses.CITY;
+
+-- 9. menus that nobody has ordered - LEFT JOIN keeps the menus without an order
+SELECT menus.MENU_NUMBER, menus.MEALS_DEFINITION
+FROM menus
+LEFT JOIN orders ON orders.MENU_NUMBER = menus.MENU_NUMBER
+WHERE orders.ORDER_NUMBER IS NULL;
+
+-- 10. the client with account 111 pays for the order and we look at the new sum
+UPDATE bank_accounts
+INNER JOIN clients ON clients.BANK_ACCOUNT_NUMBER = bank_accounts.BANK_ACCOUNT_NUMBER
+INNER JOIN orders ON orders.ORDER_NUMBER = clients.ORDER_NUMBER
+SET bank_accounts.SUM_OF_MONEY = bank_accounts.SUM_OF_MONEY - orders.PROFIT
+WHERE bank_accounts.BANK_ACCOUNT_NUMBER = '111';
+
+SELECT SUM_OF_MONEY FROM bank_accounts
+WHERE BANK_ACCOUNT_NUMBER = '111';
